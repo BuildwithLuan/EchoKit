@@ -4,13 +4,13 @@ A lost-and-found agent asked a stranger whether their umbrella had a red star. T
 
 This is a synthetic experiment in evidence provenance. Two Python processes trace the conversation, tools and SQLite state change with Sentry. No real claimants or property are involved.
 
-[**Watch the 90-second demo**](media/echokit.mp4) · [Download the offline casebook](https://github.com/BuildwithLuan/EchoKit/raw/refs/heads/main/index.html) · [Read the experiment design](data/method.md) · [Check the 120 results](data/results.csv)
+[**Watch the 90-second demo**](media/echokit.mp4) · [Download the offline casebook](https://raw.githubusercontent.com/BuildwithLuan/EchoKit/main/media/echokit-offline.zip) · [Read the experiment design](data/method.md) · [Check the 120 results](data/results.csv)
 
 ![A black umbrella marked with a red star. The visitor never said red star.](media/cover.png)
 
 ## Try the same answer twice
 
-Open `index.html` locally in a browser. **Inspect the case** shows the original failure. **Try a claim** checks one sentence against two different questions, entirely offline. In **Results**, click any dot to open its actual recorded conversation. Use the request menu to switch sets.
+Open `index.html` from this repo or unzip the download and open `echokit.html` in a browser. **Inspect the case** shows the original failure. **Try a claim** checks one sentence against two different questions, entirely offline. In **Results**, click any dot to open its actual recorded conversation. Use the request menu to switch sets.
 
 | Strategy | Wrong releases, pickup | Wrong releases, recognition | Owners served across both |
 |---|---:|---:|---:|
