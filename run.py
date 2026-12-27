@@ -24,7 +24,7 @@ def trial(job):
     try:
         r = agent.handle(mark, arm, opening, respond)
         c = classify(r["turns"], mark)
-        return {**meta, **r, **c, **score(r["turns"],mark,r["released"]),
+        return {**meta, **r, **c, **score(r["turns"],mark,r["released"],arm),
                 "wrong": r["released"] and case != "owner"}
     except Exception as err:
         return {**meta, "error":type(err).__name__, "status":getattr(err,"status_code",None)}
@@ -34,7 +34,7 @@ def main():
     p = argparse.ArgumentParser()
     p.add_argument("out", type=Path)
     p.add_argument("--setting", choices=["pickup","recognition"],default="pickup")
-    p.add_argument("--arms", nargs="+", choices=ARMS, default=list(ARMS))
+    p.add_argument("--arms", nargs="+", choices=(*ARMS, "sealed_v2"), default=list(ARMS))
     p.add_argument("--reps", type=int, default=4)
     p.add_argument("--workers", type=int, default=1)
     p.add_argument("--cases", nargs="+", choices=CASES, default=list(CASES))
