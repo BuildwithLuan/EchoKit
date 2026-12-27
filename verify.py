@@ -6,6 +6,7 @@ import os
 from pathlib import Path
 from collections import Counter
 from evidence import classify, score
+from audit import audit
 from study import ARMS, CASES, fixture, claimant
 from recognition import encounter
 
@@ -39,6 +40,7 @@ def main():
     assert sum(r["model_calls"] for r in data) == 520
     assert sum(r["tokens"] for r in data) == 469898
     assert all(r["linked"] for r in data)
+    audit()
     print("ECHOKIT-2 trace matches: 11 study echoes and one extra film take")
     grid=Counter((r["setting"],r["arm"],r["case"],r["rep"]) for r in data)
     assert len(data)==len(grid)==len({r["trace"] for r in data})==len({r["conversation"] for r in data})==120

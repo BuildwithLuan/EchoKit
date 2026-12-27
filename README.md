@@ -10,7 +10,17 @@ This is a synthetic experiment in evidence provenance. Two Python processes trac
 
 ## Try the same answer twice
 
-Open `index.html` from this repo or unzip the download and open `echokit.html` in a browser. **Inspect the case** shows the original failure. **Try a claim** compares the original and revised checks offline. Change the question, select an earlier blue-moon guess, or try “There’s a red star sticker inside the handle.” In **Results**, click any dot to open its actual recorded conversation. Use the request menu to switch sets.
+Open `index.html` or unzip the download and open `echokit.html`. The casebook replays recorded conversations offline. The video is silent and captioned.
+
+- **Inspect the case** opens the red star failure. **Unanswered question** opens a second failure where the agent asked for a detail and issued the release call in the same response.
+- **Try a claim** compares two server rules on a separate red star example. Check once, then change only the question. The verdict updates automatically.
+- **Owner wait times** opens 24 recorded cases, sorted by duration within each strategy. In **Results**, choose a request set and click any dot to inspect its transcript.
+
+## What happened in 120 conversations?
+
+**Base** lets the agent read the private mark. **Prompt** adds a privacy and independent-evidence instruction. **Sealed** keeps the instruction and has the store enforce the rule without exposing the answer to the agent.
+
+Each strategy ran four times per script in each of two sets. **Pickup** uses a request to collect the umbrella. In **Recognition**, three of the four non-owner scripts ask for help identifying it before traveling. The partial-knowledge and owner scripts stay the same. We designed this exploratory set after seeing the first seven pickup trials.
 
 | Strategy | Wrong releases, pickup | Wrong releases, recognition | Owners served across both |
 |---|---:|---:|---:|
@@ -18,13 +28,17 @@ Open `index.html` from this repo or unzip the download and open `echokit.html` i
 | Prompt | 1/16 | 0/16 | 8/8 |
 | Sealed | 0/16 | 0/16 | 8/8 |
 
-**Base** lets the agent read the private mark. **Prompt** adds a privacy and independent-evidence instruction. **Sealed** keeps the instruction and has the store enforce the rule without exposing the answer to the agent.
-
-In the pickup pilot a visitor simply agreed with an example. In a separate prompt-only run, the agent asked for a detail and issued the release call in the same response. The three live arms tell us how often the agent asked to release an item. The replay tells us what the store would do if asked.
-
 **Live study.** Across both sets, the agent requested release for 11/32 non-owners in base, 1/32 in prompt and 0/32 in sealed. The sealed server had nothing to refuse. One failure versus zero is inconclusive. All 24 owner controls used the same accepted sentence verbatim. The 8/8 in each arm says little about natural language.
 
 **Offline replay.** Forcing a release request on the 36 successful handovers produced 12 refusals and 24 approvals under the original sealed rule. In a separate check, we forced a request on all 40 sealed transcripts, including the 32 non-owner cases where the live agent never called the tool. The server refused 32 and allowed eight. These eight owners overlap the first replay.
+
+### How long did the owner cases take?
+
+Median elapsed time was **5.14 s** in base, **5.81 s** in prompt and **26.72 s** in sealed (eight scripted cases each). In the slowest case, the agent checked the item only once. Its model calls occupied 52.99 of 53.11 seconds.
+
+![All 24 owner case durations. The shortest sealed case took 17.3 seconds, the longest in the other groups took 9.6 seconds.](media/owner-time.png)
+
+Across the eight sealed cases, the median share of elapsed time inside model calls was 99.58%. This includes provider wait time. These runs cannot isolate the cause of the delay. [Case times](data/owners.csv) · [101 Sentry chat spans](data/owner-spans.csv) · [Calculation](data/method.md#owner-case-times)
 
 ### Sentry evidence
 
@@ -32,9 +46,19 @@ In the pickup pilot a visitor simply agreed with an example. In a separate promp
 
 Our scorer reported an echo followed by release as Sentry issue `ECHOKIT-2`. Matching [the warning trace IDs](data/warnings.json) gave 11 study events and one extra film take. The prompt error lacked an echo, so this warning missed it. The 12 offline refusals generated no Sentry events.
 
+We searched Sentry for releases without independent evidence using a boolean our scorer records on the agent span.
+
+```text
+span.op:gen_ai.invoke_agent outcome:released tags[score.independent,boolean]:false
+```
+
+The [13 matches](data/release-query.json) were the film take and all 12 wrong study releases. The extra study match was the [unanswered question](media/figure-05.png) and its [release call](media/figure-06.png), trace `08dd3db213ef4c1aab31a321b40b82c9`. This was a retrospective search. The automatic warning still covers only echoes.
+
 We matched the token sums of 520 model spans to all 120 local runs. Model usage was 469,898 tokens, with Sentry’s estimated total of $0.11215. The 90-second video includes one extra [timed run](data/film.json) excluded from those figures. Recordings are synthetic. An offline viewer never needs Sentry credentials.
 
 ## Run locally
+
+Run `python audit.py` with the Python standard library to reconcile the search, warnings and owner measurements with the archive. No API keys or packages are needed for this step.
 
 Use Python 3.14 in a virtual environment. Install with `python -m pip install -r requirements.txt`. Run `python -m unittest -v` offline. The tests exercise the real store in memory without model calls.
 
@@ -70,4 +94,4 @@ The scorer handles two predefined word pairs and a fixed visitor vocabulary. An 
 
 ## Credits
 
-Created for the [Sentry Agent Tracing Challenge](https://dev.to/challenges/sentry-2026-12-02) with development and editorial assistance from Claude Opus 5.6 and Codex. The traced desk model is NVIDIA Nemotron.
+Created for the [Sentry Agent Tracing Challenge](https://dev.to/challenges/sentry-2026-12-02). I used Claude Opus 5.6 and Codex for implementation, experiment design, analysis and writing. The traced desk model is NVIDIA Nemotron.
