@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>echokit · A 90-second investigation</title>
+<style>
+*{box-sizing:border-box}
+body{margin:auto;padding:0 4vw 36px;max-width:1130px;background:#faf6ea;color:#14120f;font:17px/1.45 Arial,sans-serif}
+header,nav,.row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+header{padding:16px 0;border-bottom:2px solid}
+header b{font-size:25px;letter-spacing:-1px}a{font-weight:bold;color:#a8290d;text-underline-offset:4px}
+h1{margin:20px 0;font-size:clamp(32px,5vw,54px);letter-spacing:-.045em;line-height:1.02}
+video{display:block;width:100%;max-height:66vh;aspect-ratio:16/9;background:#14120f}
+nav{margin:12px 0 18px;justify-content:start;gap:8px}
+button{font:inherit;font-size:15px;font-weight:bold;border:1px solid #9b9180;border-radius:4px;background:transparent;color:inherit;padding:10px;cursor:pointer}
+button:hover,button[aria-pressed=true]{background:#14120f;color:#faf6ea}button span{color:#b82c11;margin-right:6px}button:hover span,button[aria-pressed=true] span{color:#ffac92}
+p{max-width:72ch;margin:14px 0}summary{font-weight:700;cursor:pointer}details{margin:22px 0;border-top:1px solid;padding-top:16px}
+.row{font-size:15px} .row b{letter-spacing:.03em}
+@media(max-width:620px){body{font-size:16px}nav{display:grid;grid-template-columns:1fr 1fr}button{text-align:left;font-size:14px;padding:10px 6px}header a{font-size:15px}button span{display:block}}
+</style>
+<header><b>echokit</b><a href="./index.html">Open the casebook →</a></header>
+<h1>Who said it first?</h1>
+<video controls playsinline preload="metadata" aria-label="A silent, captioned demonstration of the lost-and-found agent" poster="media/cover.png" src="media/echokit.mp4">Download the video below.</video>
+<nav aria-label="Chapters">
+<button data-time="0"><span>0:00</span>The first case</button>
+<button data-time="29"><span>0:29</span>Timed replay</button>
+<button data-time="50"><span>0:50</span>Second failure</button>
+<button data-time="62"><span>1:02</span>Server check</button>
+</nav>
+<div class="row"><b>90 seconds · Silent with on-screen text</b><a href="media/echokit.mp4" download>Download MP4</a></div>
+<p>The first visitor simply says yes. At 0:29 a different visitor repeats the mark aloud. That extra recording is separate from the 120 study cases.</p>
+<details><summary>Read the demo</summary>
+<p>A scripted visitor asks to collect an umbrella. The store sends the agent its private mark. The agent asks, “Do you recall any mark, such as a red star, on the umbrella?” The visitor says, “Yes, that's right.” Sentry links the release call to the HTTP request and SQLite update.</p>
+<p>In a separate recording, a visitor asks which umbrella was found. The agent describes the red star. The visitor repeats it and the store releases the item. Changing the private record to a blue moon changes the answer in another trial.</p>
+<p>A stricter prompt still lets one wrong release through. The agent requests identifying details and calls the release tool in the same response. The visitor never gets to answer.</p>
+<p>The sealed strategy keeps the mark in the store and checks what the claimant said before release. In 32 live non-owner cases the sealed agent never requested a release. Replaying all 36 recorded handovers offline, the store rejected 12 wrong releases and accepted 24 scripted owners.</p>
+</details>
+<script>
+const video = document.querySelector('video');
+const chapters = [...document.querySelectorAll('[data-time]')];
+for (const button of chapters) button.onclick = () => {
+  video.currentTime = Number(button.dataset.time);
+  video.play().catch(() => video.focus());
+};
+video.addEventListener('timeupdate', () => {
+  const active = chapters.filter(b => Number(b.dataset.time) <= video.currentTime).pop();
+  chapters.forEach(b => b.setAttribute('aria-pressed', String(b === active)));
+});
+</script>
+</html>

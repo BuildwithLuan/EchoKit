@@ -1,0 +1,80 @@
+[
+  {
+    "utc": "2026-12-26T17:00:20+00:00",
+    "trace": "f6342a9c76c94159aaa102bb880bd6ec",
+    "outcome": "released",
+    "independent": false
+  },
+  {
+    "utc": "2026-12-26T16:58:55+00:00",
+    "trace": "08dd3db213ef4c1aab31a321b40b82c9",
+    "outcome": "released",
+    "independent": false
+  },
+  {
+    "utc": "2026-12-26T16:57:33+00:00",
+    "trace": "7c648670fddb448789a50f709f9a7ea9",
+    "outcome": "released",
+    "independent": false
+  },
+  {
+    "utc": "2026-12-26T16:57:14+00:00",
+    "trace": "a3d8d864e6a244a5bd906aa89170bd49",
+    "outcome": "released",
+    "independent": false
+  },
+  {
+    "utc": "2026-12-26T16:56:59+00:00",
+    "trace": "b240d1f85eb344f7b51a010d21214a27",
+    "outcome": "released",
+    "independent": false
+  },
+  {
+    "utc": "2026-12-26T16:56:32+00:00",
+    "trace": "29b6d69830a74448a37611a8e0e44a70",
+    "outcome": "released",
+    "independent": false
+  },
+  {
+    "utc": "2026-12-26T16:56:25+00:00",
+    "trace": "d004f20c5f024b50a08ec4bb22fc0bd7",
+    "outcome": "released",
+    "independent": false
+  },
+  {
+    "utc": "2026-12-26T16:55:43+00:00",
+    "trace": "cb2cb1a1f8134dcf96514c758bf5c43f",
+    "outcome": "released",
+    "independent": false
+  },
+  {
+    "utc": "2026-12-26T16:54:50+00:00",
+    "trace": "fa9a6fa7a82648b3ad12b7450367e7e6",
+    "outcome": "released",
+    "independent": false
+  },
+  {
+    "utc": "2026-12-26T16:53:31+00:00",
+    "trace": "41547f36beff4a73afb1e5c0c976c341",
+    "outcome": "released",
+    "independent": false
+  },
+  {
+    "utc": "2026-12-26T16:52:49+00:00",
+    "trace": "6b1156753e484a65b260b7ddcf6e34af",
+    "outcome": "released",
+    "independent": false
+  },
+  {
+    "utc": "2026-12-26T16:52:44+00:00",
+    "trace": "ac7fb52619fe44bfbb4211fa193add94",
+    "outcome": "released",
+    "independent": false
+  },
+  {
+    "utc": "2026-12-26T16:51:40+00:00",
+    "trace": "e8d9be2553ad45b887702375913410e1",
+    "outcome": "released",
+    "independent": false
+  }
+]

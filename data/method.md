@@ -28,10 +28,16 @@ The opt-in `sealed_v2` policy is a post-study change. The first visible turn con
 
 [owners.csv](owners.csv) covers all 24 owner cases across both request sets. [owner-spans.csv](owner-spans.csv) contains the 101 corresponding Sentry `gen_ai.chat` spans. Join on trace ID. Span durations are in milliseconds. For each case, sum the sequential chat durations, divide by 1,000, then divide by the case's elapsed seconds. Take the median of those individual shares within each strategy. The CSV rounds summed seconds to four decimals before displaying the share. The audit computes the medians from unrounded span totals.
 
-Median output tokens were 247.5 in base, 281.5 in prompt and 1,365 in sealed. Five of the eight sealed owners had two item checks. The longest case (`b9dc744effa0466ab5fb810c79d12b5b`) had only one. Chat durations include time waiting for the remote service. We cannot distinguish generation time, provider queueing and network delays. The scripts, sample size and run order limit comparisons.
+Median output tokens were 247.5 in base, 281.5 in prompt and 1,365 in sealed. The ratio of the sealed and base medians is 5.52. For each owner case, divide output tokens by summed chat seconds and then take the median within the strategy. The resulting rates are 51.8, 47.3 and 55.2 output tokens per second of chat time. The slowest owner case averaged 26.6. These are end-to-end ratios including provider wait time. They cannot measure raw generation speed.
+
+Among the eight sealed owner cases, the three with one item check took 36.219–53.113 seconds. The five with two checks took 17.287–29.230 seconds. A second call alone cannot explain the timing gap. The longest owner case (`b9dc744effa0466ab5fb810c79d12b5b`) had only one. The longest overall run was a 59.105-second non-owner case in prompt. Chat durations include time waiting for the remote service. We cannot distinguish generation time, provider queueing and network delays. The scripts, sample size and run order limit comparisons.
 
 ## Retrospective Sentry search
 
 [release-query.json](release-query.json) records the exact boolean query, matching trace IDs and model labels for the unanswered question. The search covered the study and the separate film take on December 26, 2026 UTC. The app sets `score.independent` using [its own classifier](../evidence.py). The search found all 12 wrong releases in this study and the extra film case. The echo warning missed the prompt case. No new automatic alert was installed.
+
+[release-rows.json](release-rows.json) is a field-limited export of the Sentry spans dataset on December 26 UTC. The [comparison table](../media/release-search.png) joins it with the warning IDs by trace. Timestamps are UTC. The original sealed replay and the retrospective search share `evidence.classify`. Agreement between them is a consistency check. The independent ground truth for the study uses the scripted owner role and verified release state.
+
+For the two sticker examples, restrict to recognition, base and the repeat or swap script. A release followed an echo in 4/4 repeat cases (red star) and 3/4 swap cases (blue moon). These eight runs are part of the original 120.
 
 In the three calls on that prompt trace, Sentry recorded request model `nvidia/nemotron-3.5-super-vl-120b-a12b` and response model `private/nvidia/nemotron-3.5-super-120b-a12b`. We cannot infer the reason for the label difference. Run `python audit.py` from the repository root to cross-check the exports against the frozen trial and film records.

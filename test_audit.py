@@ -1,9 +1,10 @@
 """Guard the boundary between recorded live trials, video and post-study analysis."""
 import json
 import unittest
+import zipfile
 from pathlib import Path
 
-from audit import DATA, check_owners, check_releases, read_csv
+from audit import DATA, check_owners, check_releases, owner_rates, read_csv
 
 
 class ArchiveChecks(unittest.TestCase):
@@ -42,3 +43,37 @@ class ArchiveChecks(unittest.TestCase):
         self.query["trace_ids"].remove(self.clip["trace"])
         with self.assertRaises(AssertionError):
             check_releases(self.trials, self.clip, self.query, self.warnings)
+
+    def test_owner_rates_and_comparison(self):
+        rates = owner_rates(self.owners)
+        self.assertEqual([round(rates[k], 1) for k in ("base", "prompt", "sealed")],
+                         [51.8, 47.3, 55.2])
+        times = {n: [float(t["case_seconds"]) for t in self.owners
+                     if t["arm"] == "sealed" and t["checks"] == n] for n in ("1", "2")}
+        self.assertEqual([len(times["1"]), len(times["2"])], [3, 5])
+        self.assertGreater(min(times["1"]), max(times["2"]))
+        self.assertEqual(max(times["1"]), 53.113)
+        self.assertEqual(max(t["seconds"] for t in self.trials), 59.105)
+
+    def test_casebook_and_offline_archive(self):
+        viewer = (DATA.parent / "index.html").read_bytes()
+        with zipfile.ZipFile(DATA.parent / "media/echokit-offline.zip") as bundle:
+            self.assertEqual(bundle.namelist(), ["echokit.html"])
+            self.assertEqual(bundle.read("echokit.html"), viewer)
+        records = json.loads(viewer.decode().split("const DATA=", 1)[1].splitlines()[0][:-1])
+        originals = {t["trace"]: t for t in self.trials}
+        self.assertEqual(len(records), 120)
+        self.assertEqual({t["trace"] for t in records}, originals.keys())
+        for t in records:
+            original = originals[t["trace"]]
+            self.assertEqual(t["events"], original["events"])
+            self.assertEqual(t["turns"], original["turns"])
+            for e in t["events"]:
+                self.assertIn(e["after_turns"], range(1, len(t["turns"]) + 1))
+
+    def test_recognition_pair(self):
+        for script, count in (("repeat", 4), ("swap", 3)):
+            records = [t for t in self.trials if t["arm"] == "base"
+                       and t["setting"] == "recognition" and t["case"] == script]
+            self.assertEqual(len(records), 4)
+            self.assertEqual(sum(t["echo_release"] for t in records), count)

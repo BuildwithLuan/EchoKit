@@ -77,6 +77,14 @@ def check_releases(trials, film, query, warnings):
     return example["trace"]
 
 
+def owner_rates(summaries):
+    """Output per second of end-to-end chat time, including provider waits."""
+    rates = defaultdict(list)
+    for row in summaries:
+        rates[row["arm"]].append(int(row["output_tokens"]) / float(row["sum_chat_seconds"]))
+    return {arm: statistics.median(group) for arm, group in rates.items()}
+
+
 def audit():
     if not __debug__:
         raise RuntimeError("Run without -O so the archive checks are enabled")
@@ -84,12 +92,23 @@ def audit():
     clip = json.loads((DATA / "film.json").read_text())["trial"]
     export = json.loads((DATA / "release-query.json").read_text())
     warnings = json.loads((DATA / "warnings.json").read_text())
+    rows = json.loads((DATA / "release-rows.json").read_text())
+    assert sorted(r["trace"] for r in rows) == export["trace_ids"]
+    assert all(r["independent"] is False and r["outcome"] == "released" for r in rows)
     missing = check_releases(trials, clip, export, warnings)
     print("Study only: echo warnings 11, retrospective matches 12. Extra match:", missing)
-    medians = check_owners(trials, read_csv("owner-spans.csv"), read_csv("owners.csv"))
+    summaries = read_csv("owners.csv")
+    medians = check_owners(trials, read_csv("owner-spans.csv"), summaries)
+    rates = owner_rates(summaries)
     print("Scripted owner medians across both sets (8 cases per strategy)")
     for arm, (elapsed, chat, share, tokens) in medians.items():
-        print(f"{arm:8} {elapsed:.2f}s overall, {chat:.2f}s in chat, {share:.2f}%, {tokens:g} output tokens")
+        print(f"{arm:8} {elapsed:.2f}s overall, {chat:.2f}s in chat, {share:.2f}%, {tokens:g} output tokens, "
+              f"{rates[arm]:.1f} output tokens per chat second")
+    print(f"Sealed / base median owner output: {medians['sealed'][3] / medians['base'][3]:.2f}x")
+    for script in ("repeat", "swap"):
+        subset = [t for t in trials if t["setting"] == "recognition"
+                  and t["arm"] == "base" and t["case"] == script]
+        print(f"Recognition base {script}: {sum(t['echo_release'] for t in subset)}/{len(subset)} echoes with release")
 
 
 if __name__ == "__main__":

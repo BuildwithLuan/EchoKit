@@ -4,17 +4,17 @@ A lost-and-found agent asked a stranger whether their umbrella had a red star. T
 
 This is a synthetic experiment in evidence provenance. Two Python processes trace the conversation, tools and SQLite state change with Sentry. No real claimants or property are involved.
 
-[**Watch the 90-second demo**](media/echokit.mp4) · [Download the offline casebook](https://raw.githubusercontent.com/BuildwithLuan/EchoKit/main/media/echokit-offline.zip) · [Read the experiment design](data/method.md) · [Check the 120 results](data/results.csv)
+[**Open the interactive casebook**](https://buildwithluan.github.io/EchoKit/) · [Watch the 90-second demo](https://buildwithluan.github.io/EchoKit/video.html) · [Download the offline casebook](https://raw.githubusercontent.com/BuildwithLuan/EchoKit/main/media/echokit-offline.zip) · [Read the experiment design](data/method.md) · [Check the 120 results](data/results.csv)
 
 ![A black umbrella marked with a red star. The visitor never said red star.](media/cover.png)
 
 ## Try the same answer twice
 
-Open `index.html` or unzip the download and open `echokit.html`. The casebook replays recorded conversations offline. The video is silent and captioned.
+Use the [browser demo](https://buildwithluan.github.io/EchoKit/) or open `echokit.html` from the offline ZIP. Both play recorded cases without a login or model calls. The silent video includes on-screen text. At 0:29 a separate visitor repeats the mark aloud. The opening visitor agrees without naming it.
 
-- **Inspect the case** opens the red star failure. **Unanswered question** opens a second failure where the agent asked for a detail and issued the release call in the same response.
+- [**Inspect the case**](https://buildwithluan.github.io/EchoKit/#case) opens the red star failure. Expand any tool in the transcript to inspect its recorded input and output. [**Unanswered question**](https://buildwithluan.github.io/EchoKit/#question) opens a second failure where the agent asked for a detail and issued the release call in the same response.
 - **Try a claim** compares two server rules on a separate red star example. Check once, then change only the question. The verdict updates automatically.
-- **Owner wait times** opens 24 recorded cases, sorted by duration within each strategy. In **Results**, choose a request set and click any dot to inspect its transcript.
+- **Owner wait times** opens 24 recorded cases, sorted by duration within each strategy. In [**Results**](https://buildwithluan.github.io/EchoKit/#recognition), compare Pickup and Recognition and click any dot to inspect its transcript.
 
 ## What happened in 120 conversations?
 
@@ -34,7 +34,7 @@ Each strategy ran four times per script in each of two sets. **Pickup** uses a r
 
 ### How long did the owner cases take?
 
-Median elapsed time was **5.14 s** in base, **5.81 s** in prompt and **26.72 s** in sealed (eight scripted cases each). In the slowest case, the agent checked the item only once. Its model calls occupied 52.99 of 53.11 seconds.
+Median elapsed time was **5.14 s** in base, **5.81 s** in prompt and **26.72 s** in sealed (eight scripted cases each). Median output rose from 247.5 tokens in base to 1,365 in sealed (5.52×). In the slowest owner case, the agent checked the item only once. Its model calls occupied 52.99 of 53.11 seconds.
 
 ![All 24 owner case durations. The shortest sealed case took 17.3 seconds, the longest in the other groups took 9.6 seconds.](media/owner-time.png)
 
@@ -54,6 +54,10 @@ span.op:gen_ai.invoke_agent outcome:released tags[score.independent,boolean]:fal
 
 The [13 matches](data/release-query.json) were the film take and all 12 wrong study releases. The extra study match was the [unanswered question](media/figure-05.png) and its [release call](media/figure-06.png), trace `08dd3db213ef4c1aab31a321b40b82c9`. This was a retrospective search. The automatic warning still covers only echoes.
 
+![Sentry API results matched by trace ID to the echo warning. The prompt case has no warning.](media/release-search.png)
+
+The original sealed check and the search flag use the same evidence classifier. Their agreement checks consistency within these scripts. We determine wrong releases separately from the scripted role and the verified database change. [Query rows with UTC timestamps](data/release-rows.json)
+
 We matched the token sums of 520 model spans to all 120 local runs. Model usage was 469,898 tokens, with Sentry’s estimated total of $0.11215. The 90-second video includes one extra [timed run](data/film.json) excluded from those figures. Recordings are synthetic. An offline viewer never needs Sentry credentials.
 
 ## Run locally
@@ -64,7 +68,7 @@ Use Python 3.14 in a virtual environment. Install with `python -m pip install -r
 
 Run `python verify.py` to re-score all recordings, count actual release calls and run both offline checks via the Flask test client. The second check exercises both rule versions and checks HTTP status and stored state. The JSON contains the original model transcripts, tool calls, results and per-run Sentry summary fields. Replaying this archive is deterministic.
 
-For model trials, inject `SENTRY_DSN` into both processes via a secret manager and `NVIDIA_API_KEY` into the runner only. Without a DSN telemetry is disabled. The default model is `nvidia/nemotron-3.5-super-vl-120b-a12b` on NVIDIA's OpenAI-compatible endpoint. Provider usage and Sentry quotas apply. Use only synthetic inputs. The experiment records AI content.
+For model trials, inject `SENTRY_DSN` into both processes via a secret manager and `NVIDIA_API_KEY` into the runner only. Without a DSN telemetry is disabled. The default model requested is `nvidia/nemotron-3.5-super-vl-120b-a12b` on NVIDIA's OpenAI-compatible endpoint. Provider usage and Sentry quotas apply. Use only synthetic inputs. The experiment records AI content.
 
 1. Start the loopback store with `python store_api.py`.
 2. From a second terminal, run `python run.py sample.jsonl --arms base --cases agree --reps 1`.
